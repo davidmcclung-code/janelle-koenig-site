@@ -9,12 +9,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "preview:host": "astro preview --host 0.0.0.0",
-    "astro": "astro"
+    "astro": "astro",
+    "cf:typegen": "wrangler types",
+    "cf:typecheck": "tsc -p tsconfig.worker.json --noEmit",
+    "cf:deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "astro": "^5.4.2"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "wrangler": "^4.171.0"
   }
 }

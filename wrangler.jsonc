@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "janelle-koenig-site",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "upload_source_maps": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "vars": {
+    "BOOKING_TO_EMAIL": "janellekoenig1@gmail.com",
+    "PREVIEW_DISABLED": "false"
+  }
+  // Once Janelle's domain is added to Cloudflare and Email Service is enabled:
+  // 1. Add: "send_email": [{ "name": "EMAIL", "destination_address": "janellekoenig1@gmail.com" }]
+  // 2. Add: "BOOKING_FROM_EMAIL": "bookings@yourdomain.com" to "vars"
+  // 3. Set "PREVIEW_DISABLED": "true" (or remove the preview gate)
+}

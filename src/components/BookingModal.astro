@@ -1,5 +1,4 @@
 ---
-import { siteConfig } from '../data/siteConfig';
 import CloseIcon from './CloseIcon.astro';
 ---
 
@@ -27,7 +26,7 @@ import CloseIcon from './CloseIcon.astro';
         Tell Janelle what you're planning, who's in the room and how much trouble she's allowed to get into.
       </p>
 
-      <form id="booking-form" class="booking-form" data-email={siteConfig.email} novalidate>
+      <form id="booking-form" class="booking-form" novalidate>
         <div class="form-grid">
           <div class="form-group">
             <label for="booking-name" class="form-label">Your Name <span class="required-star" aria-hidden="true">*</span></label>
@@ -121,6 +120,17 @@ import CloseIcon from './CloseIcon.astro';
             ></textarea>
             <span id="booking-message-error" class="form-error" role="status" aria-live="polite" hidden></span>
           </div>
+
+          <div class="booking-honeypot" aria-hidden="true">
+            <label for="booking-website">Website</label>
+            <input
+              type="text"
+              id="booking-website"
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
         </div>
 
         <div class="form-footer">
@@ -128,26 +138,6 @@ import CloseIcon from './CloseIcon.astro';
             SEND ENQUIRY
           </button>
           <div id="booking-status" class="booking-status" role="status" aria-live="polite" hidden></div>
-          <div class="direct-contact-container">
-            <p class="direct-contact-note wrap-break">
-              Prefer direct email? Reach Janelle at <a href={`mailto:${siteConfig.email}`} class="direct-link">{siteConfig.email}</a>
-              <button
-                type="button"
-                class="modal-copy-btn"
-                data-copy-email={siteConfig.email}
-                aria-label="Copy email address"
-              >
-                <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
-                <svg class="check-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </button>
-            </p>
-            <span class="modal-copy-toast" role="status" aria-live="polite" aria-atomic="true"></span>
-          </div>
         </div>
       </form>
     </div>
@@ -364,6 +354,25 @@ import CloseIcon from './CloseIcon.astro';
     line-height: 1.45;
   }
 
+  .booking-status[data-state='error'] {
+    border-color: var(--colour-error);
+    color: var(--colour-error);
+  }
+
+  .booking-status[data-state='success'] {
+    border-color: var(--colour-success);
+    color: var(--colour-success);
+  }
+
+  .booking-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
   .form-footer {
     display: flex;
     flex-direction: column;
@@ -376,127 +385,6 @@ import CloseIcon from './CloseIcon.astro';
     padding: 1rem;
     font-size: 1rem;
   }
-
-  .direct-contact-container {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .direct-contact-note {
-    font-family: var(--font-body);
-    font-size: 0.8125rem;
-    color: var(--colour-muted);
-    text-align: center;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 4px 6px;
-    margin: 0;
-  }
-
-  .direct-link {
-    color: var(--colour-primary);
-    font-weight: 600;
-    text-decoration: underline;
-  }
-
-  .modal-copy-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-    padding: 0;
-    background: rgba(0, 0, 0, 0.05);
-    border: 1px solid var(--colour-border);
-    border-radius: var(--radius-xs);
-    color: var(--colour-ink);
-    cursor: pointer;
-    transition:
-      background-color var(--motion-fast) var(--ease-out),
-      border-color var(--motion-fast) var(--ease-out),
-      color var(--motion-fast) var(--ease-out),
-      transform var(--motion-fast) var(--ease-out);
-  }
-
-  .modal-copy-btn::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .modal-copy-btn:hover {
-    background-color: var(--colour-primary);
-    border-color: var(--colour-primary);
-    color: #ffffff;
-    transform: translateY(-1px);
-  }
-
-  .modal-copy-btn .copy-icon {
-    display: block;
-  }
-
-  .modal-copy-btn .check-icon {
-    display: none;
-  }
-
-  .modal-copy-btn.is-copied {
-    background-color: var(--colour-primary);
-    border-color: var(--colour-primary);
-    color: #ffffff;
-  }
-
-  .modal-copy-btn.is-copied .copy-icon {
-    display: none;
-  }
-
-  .modal-copy-btn.is-copied .check-icon {
-    display: block;
-  }
-
-  .modal-copy-toast {
-    display: inline-block;
-    min-height: 1.45rem;
-    padding: 4px 10px;
-    border-radius: var(--radius-xs);
-    background-color: var(--colour-ink);
-    color: #ffffff;
-    font-family: var(--font-body);
-    font-size: 0.72rem;
-    font-weight: 600;
-    line-height: 1.25;
-    text-align: center;
-    opacity: 0;
-    transform: translateY(3px);
-    pointer-events: none;
-    transition:
-      opacity var(--motion-fast) var(--ease-out),
-      transform var(--motion-fast) var(--ease-out);
-  }
-
-  .modal-copy-toast.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .modal-copy-toast,
-    .modal-copy-toast.is-visible {
-      transition: none !important;
-      transform: none !important;
-    }
-  }
 </style>
 
 <script>
@@ -505,14 +393,11 @@ import CloseIcon from './CloseIcon.astro';
   const bookingModal = document.getElementById('booking-modal') as HTMLDialogElement | null;
   const bookingCloseBtn = document.getElementById('booking-modal-close');
   const bookingForm = document.getElementById('booking-form') as HTMLFormElement | null;
+  const bookingSubmitBtn = document.getElementById('booking-submit-btn') as HTMLButtonElement | null;
   const bookingStatus = document.getElementById('booking-status');
 
   const nameInput = document.getElementById('booking-name') as HTMLInputElement | null;
   const emailInput = document.getElementById('booking-email') as HTMLInputElement | null;
-  const orgInput = document.getElementById('booking-org') as HTMLInputElement | null;
-  const typeSelect = document.getElementById('booking-type') as HTMLSelectElement | null;
-  const dateInput = document.getElementById('booking-date') as HTMLInputElement | null;
-  const locationInput = document.getElementById('booking-location') as HTMLInputElement | null;
   const messageInput = document.getElementById('booking-message') as HTMLTextAreaElement | null;
 
   type ValidatedField = HTMLInputElement | HTMLTextAreaElement;
@@ -590,6 +475,7 @@ import CloseIcon from './CloseIcon.astro';
     if (bookingModal && typeof bookingModal.showModal === 'function') {
       if (bookingStatus) {
         bookingStatus.textContent = '';
+        bookingStatus.removeAttribute('data-state');
         bookingStatus.hidden = true;
       }
       bookingModal.showModal();
@@ -613,8 +499,16 @@ import CloseIcon from './CloseIcon.astro';
   bookingCloseBtn?.addEventListener('click', () => void closeBookingModal());
   bindDialogLightDismiss(bookingModal, closeBookingModal);
 
-  bookingForm?.addEventListener('submit', (e) => {
+  function setBookingStatus(message: string, state: 'info' | 'success' | 'error' = 'info') {
+    if (!bookingStatus) return;
+    bookingStatus.textContent = message;
+    bookingStatus.dataset.state = state;
+    bookingStatus.hidden = false;
+  }
+
+  bookingForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!bookingForm) return;
 
     let firstInvalid: ValidatedField | null = null;
 
@@ -633,80 +527,87 @@ import CloseIcon from './CloseIcon.astro';
       return;
     }
 
-    const recipient = bookingForm.dataset.email || 'hello@janellekoenig.com';
-    const nameVal = nameInput?.value.trim() || '';
-    const emailVal = emailInput?.value.trim() || '';
-    const orgVal = orgInput?.value.trim() || '';
-    const typeLabel = typeSelect?.options[typeSelect.selectedIndex]?.text || typeSelect?.value || '';
-    const dateVal = dateInput?.value.trim() || '';
-    const locationVal = locationInput?.value.trim() || '';
-    const messageVal = messageInput?.value.trim() || '';
+    const formData = new FormData(bookingForm);
+    const payload = {
+      name: String(formData.get('name') ?? ''),
+      email: String(formData.get('email') ?? ''),
+      organisation: String(formData.get('organisation') ?? ''),
+      type: String(formData.get('type') ?? ''),
+      date: String(formData.get('date') ?? ''),
+      location: String(formData.get('location') ?? ''),
+      message: String(formData.get('message') ?? ''),
+      website: String(formData.get('website') ?? ''),
+    };
 
-    const subject = `Booking Enquiry: ${typeLabel} (${nameVal})`;
-    const bodyLines = [
-      `Name: ${nameVal}`,
-      `Email: ${emailVal}`,
-      orgVal ? `Organisation / Agency: ${orgVal}` : '',
-      `Booking Type: ${typeLabel}`,
-      dateVal ? `Event Date: ${dateVal}` : '',
-      locationVal ? `Location / City: ${locationVal}` : '',
-      '',
-      'Event Details & Brief:',
-      messageVal,
-    ].filter((line, idx, arr) => line !== '' || arr[idx - 1] !== '');
-
-    const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-
+    const originalLabel = bookingSubmitBtn?.textContent?.trim() || 'SEND ENQUIRY';
+    if (bookingSubmitBtn) {
+      bookingSubmitBtn.disabled = true;
+      bookingSubmitBtn.textContent = 'SENDING...';
+    }
     if (bookingStatus) {
-      bookingStatus.textContent = `Opening your email client with your enquiry pre-filled. If nothing opens, copy your enquiry or email ${recipient} directly.`;
-      bookingStatus.hidden = false;
+      bookingStatus.hidden = true;
+      bookingStatus.removeAttribute('data-state');
     }
 
-    window.location.href = mailtoUrl;
-  });
-
-  // Modal Copy Email
-  const modalCopyBtn = document.querySelector<HTMLButtonElement>('.modal-copy-btn[data-copy-email]');
-  const COPY_TOAST_MESSAGE = 'Copied! (Zero small talk required)';
-  let copyToastTimer: number | undefined;
-
-  modalCopyBtn?.addEventListener('click', async (e) => {
-    e.preventDefault();
-    const text = modalCopyBtn.getAttribute('data-copy-email') || '';
-    if (!text) return;
-
     try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const textArea = document.createElement('textarea');
-        textArea.value = text;
-        textArea.style.position = 'fixed';
-        textArea.style.opacity = '0';
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-      }
+      const response = await fetch('/api/booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
 
-      window.clearTimeout(copyToastTimer);
-      modalCopyBtn.classList.add('is-copied');
-      const toast = modalCopyBtn.closest('.direct-contact-container')?.querySelector('.modal-copy-toast');
-      if (toast) {
-        toast.textContent = COPY_TOAST_MESSAGE;
-        toast.classList.add('is-visible');
-      }
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        sent?: boolean;
+        preview?: boolean;
+        message?: string;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+      } | null;
 
-      copyToastTimer = window.setTimeout(() => {
-        modalCopyBtn.classList.remove('is-copied');
-        if (toast) {
-          toast.classList.remove('is-visible');
-          toast.textContent = '';
+      if (!response.ok || !data?.ok) {
+        if (data?.fieldErrors) {
+          for (const { input, errorId } of fieldConfigs) {
+            if (!input) continue;
+            const fieldError = data.fieldErrors[input.name];
+            if (fieldError) {
+              setFieldError(input, errorId, fieldError);
+            }
+          }
         }
-      }, 2400);
-    } catch (err) {
-      console.error('Failed to copy email in modal:', err);
+        setBookingStatus(
+          data?.error || 'Could not submit your enquiry right now. Please try again.',
+          'error',
+        );
+        return;
+      }
+
+      if (data.sent) {
+        setBookingStatus(
+          data.message || 'Thanks! Your enquiry has been sent to Janelle.',
+          'success',
+        );
+        bookingForm.reset();
+        fieldConfigs.forEach(({ input, errorId }) => {
+          if (input) setFieldError(input, errorId, '');
+        });
+      } else {
+        setBookingStatus(
+          data.message ||
+            'Enquiry validated in preview mode — email delivery will connect once the live domain is added.',
+          'info',
+        );
+      }
+    } catch {
+      setBookingStatus(
+        'Network error while sending your enquiry. Please check your connection and try again.',
+        'error',
+      );
+    } finally {
+      if (bookingSubmitBtn) {
+        bookingSubmitBtn.disabled = false;
+        bookingSubmitBtn.textContent = originalLabel;
+      }
     }
   });
 </script>

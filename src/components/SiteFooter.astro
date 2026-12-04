@@ -35,32 +35,21 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
         </ul>
       </div>
 
-      <!-- Follow & Enquiries Group -->
-      <div class="footer-secondary-cols">
-        <div class="footer-social-col">
-          <h2 class="footer-heading">FOLLOW</h2>
-          <div class="footer-social-icons">
-            {siteConfig.socialLinks.map((social) => (
-              <a
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-icon-link"
-                aria-label={`Follow Janelle on ${social.label} (opens in a new tab)`}
-              >
-                <SocialIcon platform={social.platform} size={18} />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div class="footer-contact-col">
-          <h2 class="footer-heading">ENQUIRIES</h2>
-          <div class="footer-contact-links">
-            <a href={`mailto:${siteConfig.email}`} class="footer-contact-link">
-              {siteConfig.email}
+      <!-- Follow Column -->
+      <div class="footer-social-col">
+        <h2 class="footer-heading">FOLLOW</h2>
+        <div class="footer-social-icons">
+          {siteConfig.socialLinks.map((social) => (
+            <a
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="social-icon-link"
+              aria-label={`Follow Janelle on ${social.label} (opens in a new tab)`}
+            >
+              <SocialIcon platform={social.platform} size={18} />
             </a>
-          </div>
+          ))}
         </div>
       </div>
     </div>
@@ -127,8 +116,9 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
 
   .footer-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1.25fr;
-    gap: clamp(20px, 3vw, 40px);
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: clamp(2.5rem, 6vw, 5.5rem);
+    row-gap: var(--space-5);
     align-items: start;
   }
 
@@ -139,7 +129,7 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
     }
 
     .footer-grid {
-      grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.45fr);
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
       gap: 16px 12px;
     }
 
@@ -148,27 +138,15 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
       margin-bottom: 2px;
     }
 
-    .footer-secondary-cols {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
     .footer-heading {
       font-size: 0.6875rem;
       margin-bottom: 6px;
     }
 
-    .footer-link,
-    .footer-contact-link {
+    .footer-link {
       font-size: 0.8125rem;
       line-height: 1.35;
       padding: 6px 0;
-    }
-
-    .footer-contact-link {
-      font-size: clamp(0.72rem, 0.55rem + 0.8vw, 0.8125rem);
-      white-space: nowrap;
     }
 
     .footer-social-icons svg {
@@ -189,12 +167,6 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
     }
   }
 
-  @media (min-width: 640px) {
-    .footer-secondary-cols {
-      display: contents;
-    }
-  }
-
   @media (min-width: 640px) and (max-width: 849px) {
     .site-footer {
       padding-top: 1.75rem;
@@ -202,7 +174,7 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
     }
 
     .footer-grid {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr) minmax(0, 1.15fr);
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: var(--space-5);
     }
 
@@ -214,8 +186,9 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
 
   @media (min-width: 850px) {
     .footer-grid {
-      grid-template-columns: 1.75fr 0.95fr 1.35fr 1.25fr;
-      gap: clamp(20px, 3vw, 40px);
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      column-gap: clamp(2.5rem, 6vw, 5.5rem);
+      row-gap: var(--space-5);
     }
 
     .footer-brand-col {
@@ -276,7 +249,7 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
     font-family: var(--font-body);
     font-size: 0.8125rem;
     line-height: 1.35;
-    padding: 6px 0;
+    padding: 4px 0;
     color: rgba(255, 255, 255, 0.8);
     text-decoration: none;
     transition: color var(--motion-fast) var(--ease-out);
@@ -286,20 +259,13 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
     color: #ffffff;
   }
 
-  .footer-link-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding-inline: 0;
-    text-align: left;
-  }
-
   .footer-social-icons {
     display: flex;
     align-items: center;
     flex-wrap: nowrap;
     gap: 2px;
     margin-left: -10px;
+    margin-right: -10px;
   }
 
   .social-icon-link {
@@ -330,6 +296,7 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
       flex-wrap: wrap;
       gap: 3px;
       margin-left: -6px;
+      margin-right: 0;
     }
 
     .social-icon-link {
@@ -346,30 +313,8 @@ const creditLogoSources = await createResponsiveSourceSet(creditLogoImg, [100, 2
     }
   }
 
-  .footer-contact-links {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .footer-contact-link {
-    display: inline-block;
-    font-family: var(--font-body);
-    font-size: 0.8125rem;
-    line-height: 1.35;
-    padding: 6px 0;
-    color: rgba(255, 255, 255, 0.8);
-    text-decoration: none;
-    transition: color var(--motion-fast) var(--ease-out);
-  }
-
-  .footer-contact-link:hover {
-    color: #ffffff;
-  }
-
-  @media (max-width: 849px), (pointer: coarse) {
-    .footer-link,
-    .footer-contact-link {
+  @media (max-width: 849px), (hover: none) and (pointer: coarse) {
+    .footer-link {
       min-height: 44px;
       display: inline-flex;
       align-items: center;
