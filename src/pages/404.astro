@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ArrowIcon from '../components/ArrowIcon.astro';
+import { asset } from '../utils/paths';
+import notFoundCutoutImg from '../assets/photography/error/janelle-gesturing-cutout.png';
+
+const pageTitle = 'Wrong Room (404) | Janelle Koenig';
+const pageDescription =
+  'That page could not be found. Head back to Janelle Koenig’s homepage, upcoming shows or MC and events info.';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} noindex={true}>
+  <PageHero
+    id="not-found-page-title"
+    eyebrow="Error 404"
+    titleLines={['WRONG', 'ROOM']}
+    image={notFoundCutoutImg}
+    imageAlt="Janelle Koenig smiling and gesturing in a denim dress"
+    imagePosition="center bottom"
+    standalone={true}
+  >
+    <Fragment slot="lead">
+      Either that link moved, or it decided to stay home. Let’s get you back to the actual show.
+    </Fragment>
+
+    <div slot="actions" class="not-found-actions-wrap">
+      <div class="not-found-cta-row">
+        <a href={asset('/')} class="btn btn-primary not-found-btn">
+          <span>BACK TO HOME</span>
+          <ArrowIcon size={14} />
+        </a>
+        <a href={asset('/#shows')} class="btn btn-secondary not-found-btn">
+          <span>SEE JANELLE LIVE</span>
+        </a>
+      </div>
+
+      <nav class="not-found-quick-links" aria-label="Popular pages">
+        <span class="quick-links-label">Or try:</span>
+        <ul class="quick-links-list">
+          <li><a href={asset('/about')} class="quick-link">About</a></li>
+          <li><a href={asset('/mc-events')} class="quick-link">MC &amp; Events</a></li>
+          <li><a href={asset('/photos')} class="quick-link">Gallery</a></li>
+        </ul>
+      </nav>
+    </div>
+  </PageHero>
+</BaseLayout>
+
+<style>
+  .not-found-actions-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .not-found-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .not-found-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--colour-border);
+    max-width: 460px;
+  }
+
+  .quick-links-label {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--colour-muted);
+  }
+
+  .quick-links-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: 0;
+  }
+
+  .quick-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--colour-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--colour-border-input);
+    text-underline-offset: 4px;
+    transition:
+      color var(--motion-fast) var(--ease-out),
+      text-decoration-color var(--motion-fast) var(--ease-out);
+  }
+
+  .quick-link:hover {
+    color: var(--colour-primary);
+    text-decoration-color: var(--colour-primary);
+  }
+
+  @media (max-width: 767px) {
+    .not-found-cta-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .not-found-btn {
+      width: 100%;
+    }
+
+    .not-found-quick-links {
+      max-width: none;
+    }
+  }
+</style>

@@ -509,6 +509,10 @@ export default {
         return handleBookingRequest(request, env);
       }
 
+      if (url.pathname.startsWith('/api/')) {
+        return Response.json({ ok: false, error: 'Not found.' }, { status: 404 });
+      }
+
       const assetResponse = await env.ASSETS.fetch(request);
       if (!previewProtected) {
         return assetResponse;

@@ -9,6 +9,7 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  noindex?: boolean;
 }
 
 const optimizedOgImage = await getImage({
@@ -22,9 +23,12 @@ const {
   title = `${siteConfig.name} – ${siteConfig.role}`,
   description = `${siteConfig.name} is an Australian comedian, professional MC, and panel host. Quick wit. Calm hands. Zero beige.`,
   image = optimizedOgImage.src,
+  noindex = false,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://janellekoenig.com.au');
+const siteBase = Astro.site || 'https://janellekoenig.com.au';
+const canonicalURL = new URL(Astro.url.pathname, siteBase);
+const shareURL = noindex ? new URL('/', siteBase) : canonicalURL;
 
 // JSON-LD Structured Data
 const jsonLdPerson = {
@@ -33,7 +37,7 @@ const jsonLdPerson = {
   name: siteConfig.name,
   jobTitle: ['Comedian', 'Master of Ceremonies', 'Panel Moderator', 'Writer'],
   description: siteConfig.heroSubhead,
-  url: canonicalURL.toString(),
+  url: shareURL.toString(),
   sameAs: siteConfig.socialLinks.map((s) => s.url),
 };
 
@@ -83,7 +87,11 @@ const jsonLdEvents =
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="canonical" href={canonicalURL} />
+{noindex ? (
+  <meta name="robots" content="noindex, nofollow" />
+) : (
+  <link rel="canonical" href={canonicalURL} />
+)}
 <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
 
 <!-- Primary Meta Tags -->
@@ -93,17 +101,17 @@ const jsonLdEvents =
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={canonicalURL} />
+<meta property="og:url" content={shareURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, canonicalURL)} />
+<meta property="og:image" content={new URL(image, shareURL)} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
+<meta property="twitter:url" content={shareURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, canonicalURL)} />
+<meta property="twitter:image" content={new URL(image, shareURL)} />
 
 <!-- Google Fonts Preconnect & Stylesheet -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
