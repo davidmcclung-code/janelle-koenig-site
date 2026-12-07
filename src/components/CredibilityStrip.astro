@@ -5,6 +5,7 @@ import channel9Img from '../assets/logos/channel9.png';
 import network10Img from '../assets/logos/network10.png';
 import sbsImg from '../assets/logos/sbs.png';
 import nova937Img from '../assets/logos/nova937.png';
+import bigwImg from '../assets/logos/bigw.png';
 
 const rawLogos = [
   { name: 'ABC', img: abcImg, alt: 'Australian Broadcasting Corporation', width: 44, class: 'logo-abc' },
@@ -12,6 +13,7 @@ const rawLogos = [
   { name: 'Network 10', img: network10Img, alt: 'Network 10', width: 34, class: 'logo-ten' },
   { name: 'SBS', img: sbsImg, alt: 'SBS Television', width: 56, class: 'logo-sbs' },
   { name: 'Nova 93.7', img: nova937Img, alt: 'Nova 93.7', width: 72, class: 'logo-nova' },
+  { name: 'BIG W', img: bigwImg, alt: 'BIG W', width: 28, class: 'logo-bigw' },
 ];
 
 const logos = await Promise.all(
@@ -137,6 +139,7 @@ const logos = await Promise.all(
   .logo-ten .media-logo-img { height: 19px; }
   .logo-sbs .media-logo-img { height: 17.5px; }
   .logo-nova .media-logo-img { height: 20px; }
+  .logo-bigw .media-logo-img { height: 24px; }
 
   @media (max-width: 639px) {
     .credibility-label-wrapper {
@@ -155,6 +158,7 @@ const logos = await Promise.all(
     .logo-ten .media-logo-img { height: 15px; }
     .logo-sbs .media-logo-img { height: 14px; }
     .logo-nova .media-logo-img { height: 15px; }
+    .logo-bigw .media-logo-img { height: 18px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
