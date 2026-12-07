@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://janelle-koenig-site.janellekoenig1.workers.dev',
+  site: process.env.SITE_URL || 'https://janellekoenig.com.au',
   base: '/',
   compressHTML: true,
 });

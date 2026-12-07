@@ -23,12 +23,19 @@
       "head_sampling_rate": 0.1
     }
   },
+  "routes": [
+    { "pattern": "janellekoenig.com.au", "custom_domain": true },
+    { "pattern": "www.janellekoenig.com.au", "custom_domain": true }
+  ],
   "vars": {
     "BOOKING_TO_EMAIL": "janellekoenig1@gmail.com",
-    "PREVIEW_DISABLED": "false"
-  }
-  // Once Janelle's domain is added to Cloudflare and Email Service is enabled:
-  // 1. Add: "send_email": [{ "name": "EMAIL", "destination_address": "janellekoenig1@gmail.com" }]
-  // 2. Add: "BOOKING_FROM_EMAIL": "bookings@yourdomain.com" to "vars"
-  // 3. Set "PREVIEW_DISABLED": "true" (or remove the preview gate)
+    "BOOKING_FROM_EMAIL": "bookings@janellekoenig.com.au",
+    "PREVIEW_DISABLED": "true"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "janellekoenig1@gmail.com"
+    }
+  ]
 }
