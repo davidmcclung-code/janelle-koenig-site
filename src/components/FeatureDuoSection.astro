@@ -377,6 +377,7 @@ const substackSources = await createResponsiveSourceSet(
   .mug-illustration-wrapper {
     flex-shrink: 0;
     line-height: 0;
+    transform-origin: bottom center;
   }
 
   .mug-svg {
@@ -388,13 +389,14 @@ const substackSources = await createResponsiveSourceSet(
     transform-origin: bottom center;
   }
 
-  .duo-card-substack:hover .mug-svg {
-    transform: rotate(-3deg) scale(1.04);
-  }
-
   .burst-lines {
     transition: transform var(--motion-fast) var(--ease-out);
     transform-origin: 38px 24px;
+  }
+
+  .steam-line {
+    transform-box: fill-box;
+    transform-origin: center bottom;
   }
 
   .substack-actions {
@@ -451,11 +453,59 @@ const substackSources = await createResponsiveSourceSet(
     transform: translateY(-4px) rotate(1deg);
   }
 
-  /* Scroll-driven entrance choreography */
+  /* Scroll-driven entrance choreography & Mug Steam Micro-Animations */
   @media (prefers-reduced-motion: no-preference) {
+    @keyframes steamWaft {
+      0%, 100% {
+        transform: translateY(0) scaleY(0.92);
+        opacity: 0.72;
+      }
+      50% {
+        transform: translateY(-2.5px) scaleY(1.1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes steamPulse {
+      0%, 100% {
+        transform: translateY(0) scaleY(0.88);
+        opacity: 0.62;
+      }
+      50% {
+        transform: translateY(-3.5px) scaleY(1.2);
+        opacity: 1;
+      }
+    }
+
+    .steam-left {
+      animation: steamWaft 2.8s ease-in-out 0ms infinite;
+    }
+
+    .steam-center {
+      animation: steamWaft 2.8s ease-in-out 420ms infinite;
+    }
+
+    .steam-right {
+      animation: steamWaft 2.8s ease-in-out 840ms infinite;
+    }
+
+    .duo-card-substack:hover .mug-svg,
+    .mug-illustration-wrapper:hover .mug-svg,
+    .duo-card-substack:has(.substack-btn:focus-visible) .mug-svg {
+      transform: rotate(-3deg) scale(1.04);
+    }
+
     .duo-card-substack:hover .burst-lines,
+    .mug-illustration-wrapper:hover .burst-lines,
     .duo-card-substack:has(.substack-btn:focus-visible) .burst-lines {
       transform: translateY(-2px);
+    }
+
+    .duo-card-substack:hover .steam-line,
+    .mug-illustration-wrapper:hover .steam-line,
+    .duo-card-substack:has(.substack-btn:focus-visible) .steam-line {
+      animation-name: steamPulse;
+      animation-duration: 1.25s;
     }
 
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
@@ -509,7 +559,7 @@ const substackSources = await createResponsiveSourceSet(
         animation-range: entry 0% cover 45%;
       }
 
-      .mug-svg {
+      .mug-illustration-wrapper {
         animation: duo-mug-scrub linear both;
         animation-timeline: --duo-substack;
         animation-range: entry 10% cover 46%;
@@ -636,10 +686,14 @@ const substackSources = await createResponsiveSourceSet(
 
   @media (prefers-reduced-motion: reduce) {
     .duo-mc-cutout,
+    .mug-illustration-wrapper,
     .mug-svg,
+    .burst-lines,
+    .steam-line,
     .duo-substack-img {
       animation: none !important;
       transform: none !important;
+      opacity: 1 !important;
     }
 
     .underline-path {

@@ -40,22 +40,22 @@ const {
   @media (prefers-reduced-motion: no-preference) {
     .burst-mark-svg.is-animated {
       transform-origin: 30px 30px;
-      animation: giggleWrapper 1.4s var(--ease-out) 200ms 1 both;
+      animation: giggleWrapper 4.2s ease-in-out 700ms infinite;
     }
 
     .is-animated .ray-bottom {
       transform-origin: 10px 36px;
-      animation: giggleBottom 1.4s var(--ease-out) 200ms 1 both;
+      animation: giggleBottom 4.2s cubic-bezier(0.34, 1.56, 0.64, 1) 700ms infinite;
     }
 
     .is-animated .ray-middle {
       transform-origin: 14px 23px;
-      animation: giggleMiddle 1.4s var(--ease-out) 200ms 1 both;
+      animation: giggleMiddle 4.2s cubic-bezier(0.34, 1.56, 0.64, 1) 700ms infinite;
     }
 
     .is-animated .ray-top {
       transform-origin: 22px 12px;
-      animation: giggleTop 1.4s var(--ease-out) 200ms 1 both;
+      animation: giggleTop 4.2s cubic-bezier(0.34, 1.56, 0.64, 1) 700ms infinite;
     }
 
     @keyframes giggleWrapper {
