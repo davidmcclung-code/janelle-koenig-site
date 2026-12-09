@@ -7,8 +7,11 @@ interface Props {
   sheetUrl?: string;
 }
 
+const INITIAL_VISIBLE_EVENTS = 10;
 const { events, sheetUrl } = Astro.props;
 const hasEvents = Array.isArray(events) && events.length > 0;
+const hasMoreThanInitial = hasEvents && events.length > INITIAL_VISIBLE_EVENTS;
+const initialVisibleCount = hasEvents ? Math.min(events.length, INITIAL_VISIBLE_EVENTS) : 0;
 ---
 
 <div class="event-list-wrapper" data-sheet-url={sheetUrl} data-loading={sheetUrl ? 'true' : undefined}>
@@ -41,9 +44,41 @@ const hasEvents = Array.isArray(events) && events.length > 0;
 
   <ul class="event-list" id="event-list" role="list" aria-label="Upcoming Shows" style={hasEvents ? undefined : 'display: none;'}>
     {hasEvents && events.map((event, index) => (
-      <EventRow event={event} index={index} />
+      <EventRow
+        event={event}
+        index={index}
+        isHidden={index >= INITIAL_VISIBLE_EVENTS}
+        isLastVisible={hasMoreThanInitial && index === initialVisibleCount - 1}
+      />
     ))}
   </ul>
+
+  <div
+    class="events-footer"
+    id="events-footer"
+    style={hasMoreThanInitial ? undefined : 'display: none;'}
+  >
+    <p class="events-count" id="events-count" aria-live="polite">
+      {hasMoreThanInitial ? `Showing ${initialVisibleCount} of ${events.length} shows` : ''}
+    </p>
+    <div class="events-footer-actions">
+      <button
+        type="button"
+        class="btn btn-secondary events-show-more-btn"
+        id="events-show-more-btn"
+      >
+        Show more
+      </button>
+      <button
+        type="button"
+        class="events-show-less-btn"
+        id="events-show-less-btn"
+        style="display: none;"
+      >
+        Show fewer
+      </button>
+    </div>
+  </div>
 
   <div class="events-empty-state" id="events-empty-state" aria-live="polite" style={hasEvents ? 'display: none;' : undefined}>
     <p class="empty-text">No upcoming public shows currently announced.</p>
@@ -72,7 +107,12 @@ const hasEvents = Array.isArray(events) && events.length > 0;
   }
 
   :global(html.js) .event-list-wrapper[data-loading='true'] .event-list,
-  :global(html.js) .event-list-wrapper[data-loading='true'] .events-empty-state {
+  :global(html.js) .event-list-wrapper[data-loading='true'] .events-empty-state,
+  :global(html.js) .event-list-wrapper[data-loading='true'] .events-footer {
+    display: none !important;
+  }
+
+  :global(html.no-js) .events-footer {
     display: none !important;
   }
 
@@ -188,12 +228,86 @@ const hasEvents = Array.isArray(events) && events.length > 0;
     margin-inline: auto;
     min-height: 44px;
   }
+
+  .events-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .events-count {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--colour-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .events-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .events-show-more-btn {
+    min-height: 44px;
+  }
+
+  .events-show-less-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    background: transparent;
+    border: none;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--colour-ink-subtle);
+    cursor: pointer;
+    border-radius: var(--radius-xs);
+    transition: color var(--motion-fast) var(--ease-out);
+  }
+
+  .events-show-less-btn:hover {
+    color: var(--colour-primary);
+  }
+
+  @media (max-width: 580px) {
+    .events-footer {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+      gap: var(--space-3);
+    }
+
+    .events-footer-actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .events-show-more-btn,
+    .events-show-less-btn {
+      width: 100%;
+    }
+  }
 </style>
 
 <script>
   import { processEventsFromCSV, getSheetCSVUrl } from '../utils/events';
   import type { EventItem } from '../types';
 
+  const INITIAL_VISIBLE_EVENTS = 10;
+  const EVENTS_PER_PAGE = 10;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   function sanitizeUrl(url: string): string {
@@ -233,7 +347,7 @@ const hasEvents = Array.isArray(events) && events.length > 0;
     const li = document.createElement('li');
     li.className = 'event-row';
     li.dataset.eventId = event.id;
-    li.style.setProperty('--row-index', String(index));
+    li.style.setProperty('--row-index', String(Math.min(index, 9)));
 
     const dateDiv = document.createElement('div');
     dateDiv.className = 'event-date';
@@ -251,15 +365,15 @@ const hasEvents = Array.isArray(events) && events.length > 0;
     const detailsDiv = document.createElement('div');
     detailsDiv.className = 'event-details';
 
-    const titleHeading = document.createElement('h3');
-    titleHeading.className = 'event-title wrap-break';
-    titleHeading.textContent = event.title;
+    const titleEl = document.createElement('p');
+    titleEl.className = 'event-title wrap-break';
+    titleEl.textContent = event.title;
 
     const venueP = document.createElement('p');
     venueP.className = 'event-venue wrap-break';
     venueP.textContent = event.location ? `${event.venue}, ${event.location}` : event.venue;
 
-    detailsDiv.append(titleHeading, venueP);
+    detailsDiv.append(titleEl, venueP);
 
     const actionDiv = document.createElement('div');
     actionDiv.className = 'event-action';
@@ -292,20 +406,102 @@ const hasEvents = Array.isArray(events) && events.length > 0;
   }
 
   async function syncEventsFromSheet() {
-    const wrapper = document.querySelector<HTMLElement>('.event-list-wrapper[data-sheet-url]');
+    const wrapper = document.querySelector<HTMLElement>('.event-list-wrapper');
     if (!wrapper) return;
 
     const currentWrapper = wrapper;
+    const skeletonEl = currentWrapper.querySelector<HTMLElement>('#events-skeleton-list');
+    const listEl = currentWrapper.querySelector<HTMLElement>('#event-list');
+    const emptyStateEl = currentWrapper.querySelector<HTMLElement>('#events-empty-state');
+    const footerEl = currentWrapper.querySelector<HTMLElement>('#events-footer');
+    const countEl = currentWrapper.querySelector<HTMLElement>('#events-count');
+    const showMoreBtn = currentWrapper.querySelector<HTMLButtonElement>('#events-show-more-btn');
+    const showLessBtn = currentWrapper.querySelector<HTMLButtonElement>('#events-show-less-btn');
+
+    let visibleCount = INITIAL_VISIBLE_EVENTS;
+
+    function updatePagination(newlyRevealedStart?: number) {
+      if (!listEl) return;
+      const rows = Array.from(listEl.querySelectorAll<HTMLLIElement>('.event-row'));
+      const total = rows.length;
+      const clampedVisible = Math.min(visibleCount, total);
+      const showFooter = total > INITIAL_VISIBLE_EVENTS;
+
+      rows.forEach((row, index) => {
+        const shouldHide = index >= clampedVisible;
+        if (shouldHide) {
+          row.setAttribute('data-event-hidden', 'true');
+          row.classList.remove('is-last-visible', 'is-revealed');
+        } else {
+          row.removeAttribute('data-event-hidden');
+          row.classList.toggle('is-last-visible', showFooter && index === clampedVisible - 1);
+          if (newlyRevealedStart !== undefined && index >= newlyRevealedStart) {
+            row.classList.add('is-revealed');
+          } else {
+            row.classList.remove('is-revealed');
+          }
+        }
+      });
+
+      if (!footerEl) return;
+
+      if (!showFooter) {
+        footerEl.style.display = 'none';
+        return;
+      }
+
+      footerEl.style.display = '';
+
+      if (countEl) {
+        countEl.textContent = `Showing ${clampedVisible} of ${total} shows`;
+      }
+
+      if (showMoreBtn) {
+        const hasMore = clampedVisible < total;
+        showMoreBtn.style.display = hasMore ? '' : 'none';
+      }
+
+      if (showLessBtn) {
+        const canCollapse = clampedVisible > INITIAL_VISIBLE_EVENTS;
+        showLessBtn.style.display = canCollapse ? '' : 'none';
+      }
+    }
+
+    showMoreBtn?.addEventListener('click', () => {
+      if (!listEl) return;
+      const total = listEl.querySelectorAll('.event-row').length;
+      const prevCount = Math.min(visibleCount, total);
+      visibleCount = Math.min(prevCount + EVENTS_PER_PAGE, total);
+      updatePagination(prevCount);
+
+      if (visibleCount >= total && showLessBtn) {
+        showLessBtn.focus();
+      }
+    });
+
+    showLessBtn?.addEventListener('click', () => {
+      visibleCount = INITIAL_VISIBLE_EVENTS;
+      updatePagination();
+
+      const showsSection = currentWrapper.closest<HTMLElement>('#shows');
+      if (showsSection) {
+        const rect = showsSection.getBoundingClientRect();
+        if (rect.top < 0) {
+          const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          showsSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+
+      showMoreBtn?.focus();
+    });
+
     const rawUrl = currentWrapper.dataset.sheetUrl || '';
     const csvUrl = getSheetCSVUrl(rawUrl);
     if (!csvUrl) {
       currentWrapper.removeAttribute('data-loading');
+      updatePagination();
       return;
     }
-
-    const skeletonEl = currentWrapper.querySelector<HTMLElement>('#events-skeleton-list');
-    const listEl = currentWrapper.querySelector<HTMLElement>('#event-list');
-    const emptyStateEl = currentWrapper.querySelector<HTMLElement>('#events-empty-state');
 
     function finishLoading() {
       currentWrapper.removeAttribute('data-loading');
@@ -314,17 +510,21 @@ const hasEvents = Array.isArray(events) && events.length > 0;
 
     function revealFallback() {
       finishLoading();
+      visibleCount = INITIAL_VISIBLE_EVENTS;
       if (listEl && listEl.children.length > 0) {
         listEl.style.display = '';
         if (emptyStateEl) emptyStateEl.style.display = 'none';
+        updatePagination();
       } else {
         if (listEl) listEl.style.display = 'none';
         if (emptyStateEl) emptyStateEl.style.display = '';
+        if (footerEl) footerEl.style.display = 'none';
       }
     }
 
     function applyEvents(upcomingEvents: EventItem[]) {
       finishLoading();
+      visibleCount = INITIAL_VISIBLE_EVENTS;
 
       if (!upcomingEvents || upcomingEvents.length === 0) {
         if (listEl) {
@@ -332,12 +532,14 @@ const hasEvents = Array.isArray(events) && events.length > 0;
           listEl.replaceChildren();
         }
         if (emptyStateEl) emptyStateEl.style.display = '';
+        if (footerEl) footerEl.style.display = 'none';
         return;
       }
 
       if (listEl) {
         listEl.replaceChildren(...upcomingEvents.map((event, index) => createEventRowElement(event, index)));
         listEl.style.display = '';
+        updatePagination();
       }
       if (emptyStateEl) {
         emptyStateEl.style.display = 'none';
