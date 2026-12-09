@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import EnquiryBanner from '../components/EnquiryBanner.astro';
@@ -11,15 +12,112 @@ import enquiryCutoutImg from '../assets/photography/photos/janelle-enquiry-cutou
 import wickedPremiereImg from '../assets/photos/janelle-15-wicked-premiere.webp';
 import malaysiaImg from '../assets/photos/janelle-12-malaysian-tourism.webp';
 
-const pageTitle = 'MC & Events | Janelle Koenig';
+const pageTitle = 'Corporate MC & Panel Host Perth | Janelle Koenig';
 const pageDescription =
-  'Book Janelle Koenig as an MC, corporate comedian, panel host or awards night host across Perth, WA and Australia.';
+  'Book an experienced corporate MC, awards night host, comedy act or panel moderator for conferences and galas across Perth, WA and Australia.';
 
 const wickedSources = await createResponsiveSourceSet(wickedPremiereImg, [360, 560, 760, 960], 'jpeg');
 const malaysiaSources = await createResponsiveSourceSet(malaysiaImg, [360, 560, 760, 960], 'jpeg');
+const mcOgImage = await getImage({
+  src: wickedPremiereImg,
+  width: 960,
+  format: 'jpeg',
+  quality: 85,
+});
+
+const mcServiceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': 'https://janellekoenig.com.au/mc-events/#service',
+  name: 'Corporate MC, Event Hosting & Panel Moderation',
+  serviceType: [
+    'Master of Ceremonies',
+    'Corporate Event Host',
+    'Panel Moderator',
+    'Corporate Comedian',
+    'Awards Night Host',
+  ],
+  description: pageDescription,
+  url: 'https://janellekoenig.com.au/mc-events/',
+  provider: {
+    '@id': 'https://janellekoenig.com.au/#person',
+  },
+  areaServed: [
+    { '@type': 'City', name: 'Perth' },
+    { '@type': 'State', name: 'Western Australia' },
+    { '@type': 'Country', name: 'Australia' },
+  ],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'MC & Event Hosting Formats',
+    itemListElement: [
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'MC & Major Event Hosting',
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Tailored Comedy & Musical Sets',
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Panel Hosting & Q&As',
+        },
+      },
+    ],
+  },
+  review: testimonials.map((item) => ({
+    '@type': 'Review',
+    author: {
+      '@type': 'Person',
+      name: item.author,
+    },
+    reviewBody: item.quote,
+  })),
+};
+
+const organiserPracticalities = [
+  {
+    num: '01.',
+    question: 'Pure MC, comedy spot, or both?',
+    answer:
+      'Choose straight-up run-sheet hosting to keep speakers and awards moving, a tailored stand-up and musical comedy feature spot, or a combined MC + comedy package.',
+  },
+  {
+    num: '02.',
+    question: 'Does Janelle work outside Perth?',
+    answer:
+      'Yes. Janelle is based in Perth, Western Australia and regularly hosts events across metro Perth, regional WA and interstate around Australia.',
+  },
+  {
+    num: '03.',
+    question: 'How does pre-event prep work?',
+    answer:
+      'Every booking includes a pre-event briefing call to align on tone, key stakeholders, custom material and run-sheet timing alongside your AV or event producer.',
+  },
+  {
+    num: '04.',
+    question: 'How do quotes and bookings work?',
+    answer:
+      'Send your event date, city and brief via the booking form. Quotes are tailored to event format, duration and any custom script or song writing required.',
+  },
+];
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  image={mcOgImage.src}
+  structuredData={mcServiceSchema}
+>
   <!-- 1. MC & Events Hero -->
   <PageHero
     id="mc-events-page-title"
@@ -52,6 +150,12 @@ const malaysiaSources = await createResponsiveSourceSet(malaysiaImg, [360, 560, 
           <a href="#highlights" class="jump-link" data-chapter-link="highlights">
             <span class="jump-num">03</span>
             <span>Highlights</span>
+          </a>
+        </li>
+        <li>
+          <a href="#practicalities" class="jump-link" data-chapter-link="practicalities">
+            <span class="jump-num">04</span>
+            <span>Practicalities</span>
           </a>
         </li>
       </ul>
@@ -243,11 +347,37 @@ const malaysiaSources = await createResponsiveSourceSet(malaysiaImg, [360, 560, 
             </li>
           </ul>
 
-          <a href={asset('/photos')} class="highlights-link">
+          <a href={asset('/photos/')} class="highlights-link">
             <span>SEE MORE EVENT PHOTOS IN THE GALLERY</span>
             <ArrowIcon size={14} />
           </a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5b. Light Ground: Event Organiser Practicalities -->
+  <section class="practicalities-section" id="practicalities" aria-labelledby="practicalities-heading">
+    <div class="container">
+      <div class="section-header scroll-reveal">
+        <span class="font-script text-script-section section-script">
+          Before you lock in the run sheet
+        </span>
+        <h2 id="practicalities-heading" class="section-heading">
+          Booking &amp; event practicalities.
+        </h2>
+      </div>
+
+      <div class="practicalities-grid">
+        {
+          organiserPracticalities.map((item) => (
+            <div class="practicality-item scroll-reveal">
+              <span class="pillar-num" aria-hidden="true">{item.num}</span>
+              <h3 class="pillar-title">{item.question}</h3>
+              <p class="practicality-answer">{item.answer}</p>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>
@@ -294,7 +424,7 @@ const malaysiaSources = await createResponsiveSourceSet(malaysiaImg, [360, 560, 
 
   // Highlight active chapter in jump bar during scroll
   const chapterLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]'));
-  const chapterIds = ['services', 'reviews', 'highlights'];
+  const chapterIds = ['services', 'reviews', 'highlights', 'practicalities'];
   const chapterSections = chapterIds
     .map((id) => document.getElementById(id))
     .filter((el): el is HTMLElement => el !== null);
@@ -745,6 +875,40 @@ const malaysiaSources = await createResponsiveSourceSet(malaysiaImg, [360, 560, 
   }
 
   /* ==========================================================================
+     Event Organiser Practicalities (Light Ground)
+     ========================================================================== */
+  .practicalities-section {
+    background-color: var(--colour-page);
+    padding: clamp(2.75rem, 5.5vw, 4.5rem) 0;
+  }
+
+  .practicalities-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(1.5rem, 2.8vw, 2.25rem);
+  }
+
+  .practicality-item {
+    border-top: 2px solid var(--colour-ink);
+    padding-top: var(--space-4);
+    min-width: 0;
+    transition: border-color var(--motion-fast) var(--ease-out);
+  }
+
+  .practicality-item:hover {
+    border-top-color: var(--colour-primary);
+  }
+
+  .practicality-answer {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.58;
+    color: var(--colour-ink-subtle);
+    margin: 0;
+    max-width: 56ch;
+  }
+
+  /* ==========================================================================
      Responsive Rules
      ========================================================================== */
   @media (max-width: 1023px) {
@@ -764,7 +928,8 @@ const malaysiaSources = await createResponsiveSourceSet(malaysiaImg, [360, 560, 
   }
 
   @media (max-width: 767px) {
-    .testimonials-grid {
+    .testimonials-grid,
+    .practicalities-grid {
       grid-template-columns: 1fr;
     }
   }

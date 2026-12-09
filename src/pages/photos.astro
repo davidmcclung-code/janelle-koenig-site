@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import GalleryGrid from '../components/GalleryGrid.astro';
@@ -6,11 +7,19 @@ import GalleryLightbox from '../components/GalleryLightbox.astro';
 import EnquiryBanner from '../components/EnquiryBanner.astro';
 import galleryHeroImg from '../assets/photography/photos/janelle-gallery-hero.png';
 
-const pageTitle = 'Photos | Janelle Koenig';
-const pageDescription = 'Photos of Janelle Koenig performing comedy, hosting events and appearing on stage around Australia.';
+const pageTitle = 'Stage, Event Hosting & Comedy Photos | Janelle Koenig';
+const pageDescription =
+  'Browse live stand-up photography, corporate MC event highlights, TV appearances and archival comedy show posters from around Australia.';
+
+const galleryOgImage = await getImage({
+  src: galleryHeroImg,
+  width: 960,
+  format: 'jpeg',
+  quality: 85,
+});
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout title={pageTitle} description={pageDescription} image={galleryOgImage.src}>
   <PageHero
     id="gallery-page-title"
     eyebrow="Proof she left the house."

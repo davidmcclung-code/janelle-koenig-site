@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import AboutScrollytelling from '../components/AboutScrollytelling.astro';
@@ -10,14 +11,37 @@ import { createResponsiveSourceSet } from '../utils/responsiveImage';
 import aboutHeroCutoutImg from '../assets/photography/about/janelle-about-hero-cutout.png';
 import kidsCancerGalaImg from '../assets/photography/about/janelle-kids-cancer-gala.jpg';
 
-const pageTitle = 'About | Janelle Koenig';
+const pageTitle = 'About Janelle Koenig – Perth Comedian, Writer & MC';
 const pageDescription =
-  'Western Australia’s First Lady of Comedy: Janelle Koenig is a comedian, writer, director, MC, actor and producer with over 25 years on stage, screen and radio.';
+  'Discover Janelle Koenig’s 25+ years across stand-up comedy, NBC Last Comic Standing, Eurovision writing, ABC/TV, radio and Perth theatre.';
 
 const galaSources = await createResponsiveSourceSet(kidsCancerGalaImg, [360, 560, 760, 960], 'jpeg');
+const aboutOgImage = await getImage({
+  src: kidsCancerGalaImg,
+  width: 960,
+  format: 'jpeg',
+  quality: 85,
+});
+
+const aboutProfileSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  '@id': 'https://janellekoenig.com.au/about/#profilepage',
+  url: 'https://janellekoenig.com.au/about/',
+  name: pageTitle,
+  description: pageDescription,
+  mainEntity: {
+    '@id': 'https://janellekoenig.com.au/#person',
+  },
+};
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  image={aboutOgImage.src}
+  structuredData={aboutProfileSchema}
+>
   <!-- 1. Bio Intro Split -->
   <PageHero
     id="about-page-title"
@@ -103,11 +127,11 @@ const galaSources = await createResponsiveSourceSet(kidsCancerGalaImg, [360, 560
           </p>
 
           <div class="ambassador-links">
-            <a href={asset('/mc-events')} class="ambassador-link">
+            <a href={asset('/mc-events/')} class="ambassador-link">
               <span>MC &amp; EVENT HOSTING + REVIEWS</span>
               <ArrowIcon size={14} />
             </a>
-            <a href={asset('/photos')} class="ambassador-link">
+            <a href={asset('/photos/')} class="ambassador-link">
               <span>VIEW MORE IN THE PHOTO GALLERY</span>
               <ArrowIcon size={14} />
             </a>

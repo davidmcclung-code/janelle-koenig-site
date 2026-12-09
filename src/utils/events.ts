@@ -218,3 +218,43 @@ export function processEventsFromCSV(csvText: string, referenceDate: Date = new 
   return events.map(({ _timestamp, ...event }) => event);
 }
 
+let cachedSheetUrl: string | null = null;
+let cachedBuildEventsPromise: Promise<EventItem[]> | null = null;
+
+/**
+ * Fetches live upcoming events from the configured Google Sheet during build,
+ * caching the result per build pass so both BaseHead JSON-LD and ShowsSection share it.
+ */
+export async function fetchBuildEvents(
+  sheetUrl: string,
+  fallbackEvents: EventItem[] = [],
+): Promise<{ events: EventItem[]; effectiveSheetUrl: string }> {
+  const effectiveSheetUrl = getSheetCSVUrl(sheetUrl || '');
+  if (!effectiveSheetUrl) {
+    return { events: fallbackEvents, effectiveSheetUrl: '' };
+  }
+
+  if (cachedSheetUrl !== effectiveSheetUrl || !cachedBuildEventsPromise) {
+    cachedSheetUrl = effectiveSheetUrl;
+    cachedBuildEventsPromise = (async () => {
+      try {
+        const res = await fetch(effectiveSheetUrl, {
+          signal: AbortSignal.timeout(5000),
+        });
+        if (res.ok) {
+          const csvText = await res.text();
+          return processEventsFromCSV(csvText);
+        }
+      } catch (err) {
+        console.warn('Could not fetch Google Sheet events during build, using fallback:', err);
+      }
+      return fallbackEvents;
+    })();
+  }
+
+  return {
+    events: await cachedBuildEventsPromise,
+    effectiveSheetUrl,
+  };
+}
+

@@ -1,7 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
 import { siteConfig } from '../data/siteConfig';
-import events from '../data/events.json';
+import fallbackEvents from '../data/events.json';
+import type { EventItem } from '../types';
 import { asset } from '../utils/paths';
 import defaultOgImg from '../assets/photography/hero/janelle-hero.png';
 
@@ -10,6 +11,8 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
+  events?: EventItem[];
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const optimizedOgImage = await getImage({
@@ -20,25 +23,71 @@ const optimizedOgImage = await getImage({
 });
 
 const {
-  title = `${siteConfig.name} – ${siteConfig.role}`,
-  description = `${siteConfig.name} is an Australian comedian, professional MC, and panel host. Quick wit. Calm hands. Zero beige.`,
+  title = 'Janelle Koenig – Australian Comedian, MC & Panel Host',
+  description = 'See Australian comedian Janelle Koenig live, watch stand-up clips, or book an experienced Perth corporate MC and panel host. Quick wit. Calm hands. Zero beige.',
   image = optimizedOgImage.src,
   noindex = false,
+  events: liveEvents,
+  structuredData,
 } = Astro.props;
 
 const siteBase = Astro.site || 'https://janellekoenig.com.au';
 const canonicalURL = new URL(Astro.url.pathname, siteBase);
 const shareURL = noindex ? new URL('/', siteBase) : canonicalURL;
+const rootURL = new URL('/', siteBase).toString();
+const ogImageURL = new URL(image, shareURL).toString();
 
-// JSON-LD Structured Data
-const jsonLdPerson = {
+const safeJsonLd = (payload: unknown): string =>
+  JSON.stringify(payload).replaceAll('</script', '<\\/script').replaceAll('<!--', '\\u003c!--');
+
+// JSON-LD Structured Data (@graph connecting WebSite and Person)
+const sameAsLinks = [
+  ...siteConfig.socialLinks.map((s) => s.url),
+  ...(siteConfig.substackUrl ? [siteConfig.substackUrl] : []),
+];
+
+const jsonLdGraph = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: siteConfig.name,
-  jobTitle: ['Comedian', 'Master of Ceremonies', 'Panel Moderator', 'Writer'],
-  description: siteConfig.heroSubhead,
-  url: shareURL.toString(),
-  sameAs: siteConfig.socialLinks.map((s) => s.url),
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${rootURL}#website`,
+      url: rootURL,
+      name: siteConfig.name,
+      description: 'Australian comedian, writer, MC, and panel host based in Perth, Western Australia.',
+      inLanguage: 'en-AU',
+      publisher: { '@id': `${rootURL}#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${rootURL}#person`,
+      name: siteConfig.name,
+      url: rootURL,
+      image: new URL(optimizedOgImage.src, rootURL).toString(),
+      jobTitle: ['Comedian', 'Master of Ceremonies', 'Panel Moderator', 'Writer', 'Actor', 'Producer'],
+      description:
+        'Western Australia’s First Lady of Comedy: Australian stand-up comedian, writer, director, MC, actor and producer with over 25 years on stage, screen and radio.',
+      homeLocation: {
+        '@type': 'Place',
+        name: 'Perth, Western Australia',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Perth',
+          addressRegion: 'WA',
+          addressCountry: 'AU',
+        },
+      },
+      knowsAbout: [
+        'Stand-up Comedy',
+        'Corporate MC',
+        'Event Hosting',
+        'Panel Moderation',
+        'Comedy Writing',
+        'Musical Comedy',
+      ],
+      sameAs: sameAsLinks,
+    },
+  ],
 };
 
 const monthMap: Record<string, string> = {
@@ -47,12 +96,15 @@ const monthMap: Record<string, string> = {
 };
 
 const currentYear = new Date().getFullYear();
-
 const isHomePage = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const eventSource: EventItem[] =
+  Array.isArray(liveEvents) && liveEvents.length > 0
+    ? liveEvents
+    : (fallbackEvents as EventItem[]);
 
 const jsonLdEvents =
-  isHomePage && Array.isArray(events)
-    ? events
+  isHomePage && Array.isArray(eventSource)
+    ? eventSource
         .filter(
           (event) =>
             event &&
@@ -60,29 +112,44 @@ const jsonLdEvents =
             event.ticketUrl !== '#tickets-placeholder' &&
             event.day &&
             event.month &&
-            monthMap[event.month.toUpperCase()]
+            monthMap[event.month.toUpperCase()],
         )
         .map((event) => {
           const monthNum = monthMap[event.month.toUpperCase()];
           const dayNum = String(event.day).padStart(2, '0');
           const eventYear = event.year || String(currentYear);
+          const ticketHref = event.ticketUrl.startsWith('http') ? event.ticketUrl : rootURL;
           return {
             '@context': 'https://schema.org',
-            '@type': 'Event',
-            name: `${siteConfig.name} at ${event.title}`,
+            '@type': 'ComedyEvent',
+            name: `${siteConfig.name} – ${event.title}`,
             startDate: `${eventYear}-${monthNum}-${dayNum}`,
+            eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+            eventStatus: 'https://schema.org/EventScheduled',
             location: {
               '@type': 'Place',
-              name: event.venue,
+              name: event.venue || event.location,
               address: event.location,
             },
             performer: {
-              '@type': 'Person',
-              name: siteConfig.name,
+              '@id': `${rootURL}#person`,
+            },
+            offers: {
+              '@type': 'Offer',
+              url: ticketHref,
+              availability: event.isSoldOut
+                ? 'https://schema.org/SoldOut'
+                : 'https://schema.org/InStock',
             },
           };
         })
     : [];
+
+const extraJsonLdList = structuredData
+  ? Array.isArray(structuredData)
+    ? structuredData
+    : [structuredData]
+  : [];
 ---
 
 <meta charset="utf-8" />
@@ -104,14 +171,14 @@ const jsonLdEvents =
 <meta property="og:url" content={shareURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, shareURL)} />
+<meta property="og:image" content={ogImageURL} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:url" content={shareURL} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, shareURL)} />
+<meta property="twitter:image" content={ogImageURL} />
 
 <!-- Google Fonts Preconnect & Stylesheet -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -122,7 +189,10 @@ const jsonLdEvents =
 />
 
 <!-- Structured Data -->
-<script type="application/ld+json" set:html={JSON.stringify(jsonLdPerson)} />
+<script type="application/ld+json" set:html={safeJsonLd(jsonLdGraph)} />
 {jsonLdEvents.length > 0 && (
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLdEvents)} />
+  <script type="application/ld+json" set:html={safeJsonLd(jsonLdEvents)} />
 )}
+{extraJsonLdList.map((block) => (
+  <script type="application/ld+json" set:html={safeJsonLd(block)} />
+))}

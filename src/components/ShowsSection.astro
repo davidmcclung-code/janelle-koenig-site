@@ -4,25 +4,19 @@ import EventList from './EventList.astro';
 import ArrowIcon from './ArrowIcon.astro';
 import type { EventItem } from '../types';
 import { siteConfig } from '../data/siteConfig';
-import { processEventsFromCSV, getSheetCSVUrl } from '../utils/events';
+import { fetchBuildEvents } from '../utils/events';
 
-let initialEvents: EventItem[] = events as EventItem[];
-const effectiveSheetUrl = getSheetCSVUrl(siteConfig.eventsSheetUrl || '');
-
-if (effectiveSheetUrl) {
-  try {
-    const res = await fetch(effectiveSheetUrl, {
-      signal: AbortSignal.timeout(5000),
-    });
-    if (res.ok) {
-      const csvText = await res.text();
-      const parsed = processEventsFromCSV(csvText);
-      initialEvents = parsed;
-    }
-  } catch (err) {
-    console.warn('Could not fetch Google Sheet events during build, using fallback:', err);
-  }
+interface Props {
+  events?: EventItem[];
 }
+
+const { events: passedEvents } = Astro.props;
+const { events: fetchedEvents, effectiveSheetUrl } = await fetchBuildEvents(
+  siteConfig.eventsSheetUrl || '',
+  events as EventItem[],
+);
+const initialEvents: EventItem[] =
+  Array.isArray(passedEvents) && passedEvents.length > 0 ? passedEvents : fetchedEvents;
 ---
 
 <section class="shows-section" id="shows" aria-label="Upcoming Shows">

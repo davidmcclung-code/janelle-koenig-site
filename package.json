@@ -15,6 +15,7 @@
     "cf:deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "astro": "^5.4.2"
   },
   "devDependencies": {

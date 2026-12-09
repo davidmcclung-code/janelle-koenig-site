@@ -41,6 +41,10 @@ const BOOKING_TYPE_LABELS: Record<string, string> = {
   other: 'Other / Custom',
 };
 
+const LEGACY_REDIRECTS: Record<string, string> = {
+  '/homepage-1': '/',
+};
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function escapeHtml(value: string): string {
@@ -466,10 +470,37 @@ async function handleBookingRequest(request: Request, env: WorkerEnv): Promise<R
   });
 }
 
+const CANONICAL_HOST = 'janellekoenig.com.au';
+const REDIRECTABLE_HOSTS = new Set([CANONICAL_HOST, `www.${CANONICAL_HOST}`]);
+
+function applySecurityHeaders(headers: Headers, isHttps: boolean): void {
+  if (isHttps) {
+    headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'SAMEORIGIN');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     try {
       const url = new URL(request.url);
+      const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+      const effectiveProto = forwardedProto || url.protocol.replace(':', '').toLowerCase();
+
+      if (REDIRECTABLE_HOSTS.has(url.hostname.toLowerCase())) {
+        const needsHttps = effectiveProto === 'http';
+        const needsApex = url.hostname.toLowerCase() !== CANONICAL_HOST;
+        if (needsHttps || needsApex) {
+          const target = new URL(request.url);
+          target.protocol = 'https:';
+          target.hostname = CANONICAL_HOST;
+          return Response.redirect(target.toString(), 301);
+        }
+      }
+
       const previewProtected = env.PREVIEW_DISABLED !== 'true';
 
       if (previewProtected) {
@@ -513,13 +544,20 @@ export default {
         return Response.json({ ok: false, error: 'Not found.' }, { status: 404 });
       }
 
-      const assetResponse = await env.ASSETS.fetch(request);
-      if (!previewProtected) {
-        return assetResponse;
+      if (request.method === 'GET' || request.method === 'HEAD') {
+        const normalizedPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '').toLowerCase() : url.pathname;
+        const redirectTarget = LEGACY_REDIRECTS[normalizedPath];
+        if (redirectTarget) {
+          return Response.redirect(new URL(`${redirectTarget}${url.search}`, url.origin).toString(), 301);
+        }
       }
 
+      const assetResponse = await env.ASSETS.fetch(request);
       const headers = new Headers(assetResponse.headers);
-      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      applySecurityHeaders(headers, effectiveProto === 'https');
+      if (previewProtected) {
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+      }
       return new Response(assetResponse.body, {
         status: assetResponse.status,
         statusText: assetResponse.statusText,

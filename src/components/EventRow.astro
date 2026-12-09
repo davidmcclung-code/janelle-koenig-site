@@ -5,19 +5,32 @@ import ArrowIcon from './ArrowIcon.astro';
 interface Props {
   event: EventItem;
   index?: number;
+  isHidden?: boolean;
+  isLastVisible?: boolean;
 }
 
-const { event, index = 0 } = Astro.props;
+const {
+  event,
+  index = 0,
+  isHidden = false,
+  isLastVisible = false,
+} = Astro.props;
+const clampedIndex = Math.min(index, 9);
 ---
 
-<li class="event-row" data-event-id={event.id} style={`--row-index: ${index};`}>
+<li
+  class:list={['event-row', { 'is-last-visible': isLastVisible }]}
+  data-event-id={event.id}
+  data-event-hidden={isHidden ? 'true' : undefined}
+  style={`--row-index: ${clampedIndex};`}
+>
   <div class="event-date">
     <span class="event-day">{event.day}</span>
     <span class="event-month">{event.month}</span>
   </div>
 
   <div class="event-details">
-    <h3 class="event-title wrap-break">{event.title}</h3>
+    <p class="event-title wrap-break">{event.title}</p>
     <p class="event-venue wrap-break">{event.venue}, {event.location}</p>
   </div>
 
@@ -61,6 +74,26 @@ const { event, index = 0 } = Astro.props;
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   }
 
+  html.js .event-row[data-event-hidden='true'] {
+    display: none;
+  }
+
+  html.js .event-row.is-last-visible {
+    border-bottom: none;
+    padding-bottom: 0.35rem;
+  }
+
+  @keyframes event-row-reveal {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
       @keyframes event-row-in {
@@ -79,6 +112,12 @@ const { event, index = 0 } = Astro.props;
         animation-timeline: view();
         animation-range: entry 0% entry calc(28% + var(--row-index, 0) * 5%);
       }
+    }
+
+    .event-row.is-revealed {
+      animation: event-row-reveal 220ms var(--ease-out) both;
+      animation-timeline: auto;
+      animation-range: normal;
     }
   }
 

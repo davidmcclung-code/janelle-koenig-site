@@ -6,9 +6,18 @@ import ShowsSection from '../components/ShowsSection.astro';
 import VideoShowcaseSection from '../components/VideoShowcaseSection.astro';
 import FeatureDuoSection from '../components/FeatureDuoSection.astro';
 import VideoModal from '../components/VideoModal.astro';
+import fallbackEvents from '../data/events.json';
+import { siteConfig } from '../data/siteConfig';
+import type { EventItem } from '../types';
+import { fetchBuildEvents } from '../utils/events';
+
+const { events: initialEvents } = await fetchBuildEvents(
+  siteConfig.eventsSheetUrl || '',
+  fallbackEvents as EventItem[],
+);
 ---
 
-<BaseLayout>
+<BaseLayout events={initialEvents}>
   <!-- Act 1: Hero Spotlight -->
   <Hero />
 
@@ -16,7 +25,7 @@ import VideoModal from '../components/VideoModal.astro';
   <CredibilityStrip />
 
   <!-- Act 3: Dedicated Full-Width Shows Band -->
-  <ShowsSection />
+  <ShowsSection events={initialEvents} />
 
   <!-- Act 4: Dark-Stage Video Showcase -->
   <VideoShowcaseSection />
